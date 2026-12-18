@@ -1,0 +1,42 @@
+# Run the app locally with Docker.
+#
+# The database, login and file storage come from Supabase. The easiest local Supabase is the official
+# CLI, which runs it in Docker for you:
+#
+#     npx supabase start          (first time: downloads the Supabase images)
+#     npx supabase status         (shows the API URL, anon key and service_role key)
+#
+# Put those values in .env.local (see .env.example), then:
+#
+#     docker compose --env-file .env.local up --build
+#
+# Use these two lines in .env.local so the browser and the containers each find Supabase:
+#     NEXT_PUBLIC_SUPABASE_URL=http://localhost:54321
+#     SUPABASE_INTERNAL_URL=http://host.docker.internal:54321
+#
+# Then run `npm run bootstrap` once (on your computer, or inside the worker container) to create the teacher.
+
+services:
+  web:
+    build:
+      context: .
+      target: web
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+    env_file: .env.local
+    ports:
+      - "3000:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  # Runs ingestion and course generation in the background, so nothing depends on a browser being open.
+  worker:
+    build:
+      context: .
+      target: worker
+    env_file: .env.local
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

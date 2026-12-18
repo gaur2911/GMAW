@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+.env
+.env.local
+.env.*.local
+reference-kb
+credentials-*.csv
+tests

@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+/* Colour tokens. Light is the default; dark follows the phone setting unless the user picks a theme. */
+:root {
+  --bg: #f7f5f2;
+  --surface: #ffffff;
+  --surface-2: #efebe6;
+  --text: #1c1917;
+  --muted: #57534e;
+  --border: #d6d0c9;
+  --primary: #c2410c;
+  --primary-hover: #9a3412;
+  --primary-fg: #ffffff;
+  --primary-soft: #ffedd5;
+  --success: #15803d;
+  --success-soft: #dcfce7;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+  --warn: #a16207;
+  --warn-soft: #fef3c7;
+  --info: #1d4ed8;
+  --info-soft: #dbeafe;
+  --chart-1: #c2410c;
+  --chart-2: #1d4ed8;
+  --chart-3: #15803d;
+  --chart-4: #7e22ce;
+  --chart-5: #a16207;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14110f;
+    --surface: #1e1a17;
+    --surface-2: #2a2521;
+    --text: #f5f1ec;
+    --muted: #b8b0a7;
+    --border: #3d3630;
+    --primary: #fb923c;
+    --primary-hover: #fdba74;
+    --primary-fg: #1c1917;
+    --primary-soft: #3a2415;
+    --success: #4ade80;
+    --success-soft: #12301d;
+    --danger: #f87171;
+    --danger-soft: #3b1717;
+    --warn: #facc15;
+    --warn-soft: #36290a;
+    --info: #60a5fa;
+    --info-soft: #14233f;
+    --chart-1: #fb923c;
+    --chart-2: #60a5fa;
+    --chart-3: #4ade80;
+    --chart-4: #c084fc;
+    --chart-5: #facc15;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #14110f;
+  --surface: #1e1a17;
+  --surface-2: #2a2521;
+  --text: #f5f1ec;
+  --muted: #b8b0a7;
+  --border: #3d3630;
+  --primary: #fb923c;
+  --primary-hover: #fdba74;
+  --primary-fg: #1c1917;
+  --primary-soft: #3a2415;
+  --success: #4ade80;
+  --success-soft: #12301d;
+  --danger: #f87171;
+  --danger-soft: #3b1717;
+  --warn: #facc15;
+  --warn-soft: #36290a;
+  --info: #60a5fa;
+  --info-soft: #14233f;
+  --chart-1: #fb923c;
+  --chart-2: #60a5fa;
+  --chart-3: #4ade80;
+  --chart-4: #c084fc;
+  --chart-5: #facc15;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
+  --color-primary-soft: var(--primary-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible keyboard focus everywhere. */
+:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Lesson and tutor text written in Markdown. */
+.prose-lite p { margin: 0 0 0.75rem; }
+.prose-lite p:last-child { margin-bottom: 0; }
+.prose-lite ul { list-style: disc; padding-left: 1.25rem; margin: 0 0 0.75rem; }
+.prose-lite ol { list-style: decimal; padding-left: 1.25rem; margin: 0 0 0.75rem; }
+.prose-lite li { margin: 0.2rem 0; }
+.prose-lite strong { font-weight: 650; }
+.prose-lite h1, .prose-lite h2, .prose-lite h3 { font-weight: 650; margin: 1rem 0 0.4rem; }
+.prose-lite table { border-collapse: collapse; margin: 0.5rem 0; font-size: 0.9rem; min-width: 100%; }
+.prose-lite th, .prose-lite td { border: 1px solid var(--border); padding: 0.25rem 0.5rem; }
+.prose-lite code { background: var(--surface-2); padding: 0 0.25rem; border-radius: 4px; }
+
+/* Lesson reading: larger type and relaxed line height. Tables scroll sideways on narrow phones. */
+.lesson-text { font-size: 1.0625rem; line-height: 1.65; }
+.lesson-text table { display: block; overflow-x: auto; }
+.lesson-text th { background: var(--surface-2); text-align: left; }
+.lesson-text th, .lesson-text td { padding: 0.45rem 0.65rem; vertical-align: top; }
+.lesson-text tr:nth-child(even) td { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
+
+/* "At the machine" mode on the exercise page: bigger and bolder to read at arm's length. */
+.machine-mode { font-size: 1.25rem; line-height: 1.55; }
+.machine-mode .text-muted { color: var(--text); opacity: 0.85; }
+.machine-mode h2 { font-size: 1.5rem; }
+
+/* Droplet animations in the metal transfer explorer. Switched off for people who prefer reduced motion. */
+@keyframes gm-dip { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(22px); } }
+@keyframes gm-fall { 0% { transform: translateY(-4px) scale(0.7); opacity: 1; } 100% { transform: translateY(40px) scale(1); opacity: 0.25; } }
+@keyframes gm-stream { 0% { transform: translateY(-6px); opacity: 1; } 100% { transform: translateY(32px); opacity: 0.1; } }
+.gm-dip { animation: gm-dip 0.9s ease-in-out infinite; }
+.gm-fall { animation: gm-fall 1.6s ease-in infinite; }
+.gm-stream { animation: gm-stream 0.5s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

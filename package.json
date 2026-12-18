@@ -1,0 +1,61 @@
+{
+  "name": "gmaw-learning-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gamified, RAG-supported GMAW learning web app for the AT Weldsim AR welding simulator",
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "dev:webpack": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "serve": "next build && next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "worker": "tsx scripts/worker.ts",
+    "bootstrap": "tsx scripts/bootstrap-teacher.ts",
+    "seed": "tsx scripts/seed.ts",
+    "ingest:reference": "tsx scripts/ingest-reference-kb.ts",
+    "test:rls": "tsx scripts/test-rls.ts",
+    "check:kb": "tsx scripts/check-reference-kb.ts",
+    "timing": "tsx scripts/timing.ts",
+    "check:setup": "tsx scripts/check-setup.ts",
+    "course:default": "tsx scripts/ingest-reference-kb.ts",
+    "course:load": "tsx scripts/load-default-course.ts",
+    "course:checklist": "tsx scripts/build-review-checklist.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
+    "heic2any": "^0.0.4",
+    "jszip": "^3.10.2",
+    "mammoth": "^1.13.0",
+    "next": "^15.5.29",
+    "pdf-lib": "^1.17.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0",
+    "recharts": "^3.11.3",
+    "remark-gfm": "^4.0.1",
+    "unpdf": "^2.2.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.3.16",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "5.9",
+    "vitest": "^5.1.2"
+  }
+}

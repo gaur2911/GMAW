@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "regions": ["syd1"],
+  "functions": {
+    "src/app/api/worker/tick/route.ts": { "maxDuration": 300 },
+    "src/app/api/teacher/kb/register/route.ts": { "maxDuration": 300 },
+    "src/app/api/tutor/route.ts": { "maxDuration": 120 },
+    "src/app/api/submissions/[id]/process/route.ts": { "maxDuration": 120 },
+    "src/app/api/submissions/[id]/feedback/route.ts": { "maxDuration": 120 }
+  }
+}
