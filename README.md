@@ -69,6 +69,22 @@ Open `.env.local` and fill it in (every variable is explained inside the file):
 | `TEACHER_BOOTSTRAP_EMAIL`, `TEACHER_BOOTSTRAP_PASSWORD` | the first teacher login (password at least 8 characters) |
 | `WORKER_SECRET` | any long random text (used by cron and the worker) |
 
+**Testing with Groq instead of Anthropic (temporary).** Add these to `.env.local` and restart the app:
+
+```
+LLM_PROVIDER=groq
+GROQ_API_KEY=<your Groq key>
+GROQ_MODEL=<a text model from console.groq.com/docs/models>
+GROQ_VISION_MODEL=<a model that accepts images>
+EMBEDDING_PROVIDER=none
+```
+
+Groq has no embeddings, so search uses keywords only. Scanned-PDF reading is skipped, and screenshot reading
+and the tutor will be less accurate than with Claude. Use it for testing with no real student data. To go
+back to Claude, delete the `LLM_PROVIDER` line. The Groq code is in `src/lib/llm-groq.ts` and the lines marked
+`TEMPORARY: GROQ`; remove them when testing is done (the full list is at the top of that file).
+
+
 Create the first teacher and start the app:
 
 ```powershell

@@ -3,6 +3,7 @@ import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type { z, ZodType } from "zod";
 import { env } from "@/lib/env";
 import { admin } from "@/lib/supabase/admin";
+import { groqJson, groqText } from "@/lib/llm-groq"; // TEMPORARY: GROQ
 
 /**
  * The only place the app talks to the Anthropic API. SERVER ONLY.
@@ -87,6 +88,7 @@ function isEffortError(e: unknown): boolean {
 
 /** Ask the model for JSON that matches `schema`. Throws LLMError on refusal, truncation or bad output. */
 export async function llmJson<S extends ZodType>(call: LlmCall, schema: S): Promise<z.infer<S>> {
+  if (env.llmProvider === "groq") return groqJson(call, schema, recordUsage); // TEMPORARY: GROQ
   const model = call.model ?? env.model;
   const messages = buildMessages(call);
   // The SDK helper turns the Zod schema into the JSON schema the API accepts.
@@ -132,6 +134,7 @@ export async function llmJson<S extends ZodType>(call: LlmCall, schema: S): Prom
 
 /** Plain text reply (used rarely; most calls want JSON). */
 export async function llmText(call: LlmCall): Promise<string> {
+  if (env.llmProvider === "groq") return groqText(call, recordUsage); // TEMPORARY: GROQ
   const model = call.model ?? env.model;
   const messages = buildMessages(call);
   let res;

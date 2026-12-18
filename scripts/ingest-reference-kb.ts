@@ -13,7 +13,7 @@
 import { need } from "./_env";
 need("NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY");
 // (The AI key is only needed to WRITE a course. If the default course is already loaded, use --no-course.)
-if (!process.argv.includes("--no-course")) need("ANTHROPIC_API_KEY");
+if (!process.argv.includes("--no-course")) need(process.env.LLM_PROVIDER === "groq" ? "GROQ_API_KEY" : "ANTHROPIC_API_KEY"); // TEMPORARY: GROQ
 
 import fs from "node:fs";
 import path from "node:path";

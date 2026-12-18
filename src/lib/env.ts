@@ -24,13 +24,31 @@ export const env = {
   get anthropicKey() {
     return req("ANTHROPIC_API_KEY");
   },
+  // TEMPORARY: GROQ (start) -- remove this block and the three `groq` branches below after testing.
+  get llmProvider(): "anthropic" | "groq" {
+    return (process.env.LLM_PROVIDER || "anthropic").toLowerCase() === "groq" ? "groq" : "anthropic";
+  },
+  get groqKey() {
+    return req("GROQ_API_KEY");
+  },
+  get groqBaseUrl() {
+    return (process.env.GROQ_BASE_URL || "https://api.groq.com/openai/v1").replace(/\/+$/, "");
+  },
+  /** Model used when a call attaches an image (reading the Analysis screen). Must accept images. */
+  get groqVisionModel() {
+    return process.env.GROQ_VISION_MODEL || "qwen/qwen3.8-27b";
+  },
+  // TEMPORARY: GROQ (end)
   get model() {
+    if (this.llmProvider === "groq") return process.env.GROQ_MODEL || "openai/gpt-oss-120b"; // TEMPORARY: GROQ
     return process.env.ANTHROPIC_MODEL || "claude-opus-5-5";
   },
   get fastModel() {
+    if (this.llmProvider === "groq") return process.env.GROQ_FAST_MODEL || this.model; // TEMPORARY: GROQ
     return process.env.ANTHROPIC_FAST_MODEL || this.model;
   },
   get generationModel() {
+    if (this.llmProvider === "groq") return process.env.GROQ_GENERATION_MODEL || this.model; // TEMPORARY: GROQ
     return process.env.ANTHROPIC_GENERATION_MODEL || this.model;
   },
   get embeddingProvider(): "voyage" | "openai" | "none" {

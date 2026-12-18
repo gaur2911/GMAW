@@ -13,6 +13,10 @@ async function main() {
   console.log("Settings:");
   for (const n of ["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "ANTHROPIC_API_KEY", "EMBEDDING_PROVIDER", "EMBEDDING_API_KEY", "EMBEDDING_MODEL"]) console.log(`  ${n.padEnd(28)} ${set(n)}`);
   console.log(`  ${"ANTHROPIC_MODEL".padEnd(28)} ${process.env.ANTHROPIC_MODEL || "(default)"}`);
+  if ((process.env.LLM_PROVIDER || "").toLowerCase() === "groq") { // TEMPORARY: GROQ
+    console.log(`  ${"LLM_PROVIDER".padEnd(28)} groq (testing mode; Anthropic is not used)`);
+    for (const n of ["GROQ_API_KEY", "GROQ_MODEL", "GROQ_VISION_MODEL"]) console.log(`  ${n.padEnd(28)} ${n === "GROQ_API_KEY" ? set(n) : process.env[n] || "(default)"}`);
+  } // END TEMPORARY: GROQ
   if (process.env.EMBEDDING_PROVIDER === "none") console.log("  Embeddings are off: search will use keywords only.");
 
   const db = admin();
