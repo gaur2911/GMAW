@@ -76,29 +76,57 @@ function unitParts(m: ModuleDef, u: UnitDef): { title: string; text: string }[] 
   return parts;
 }
 
+/** Overview pages, so broad questions ("what is in this course?", "what will I learn about gas?") find an answer. */
+function overviewParts(modules: ModuleDef[]): { title: string; text: string }[] {
+  const unitCount = modules.reduce((n, m) => n + m.units.length, 0);
+  const parts: { title: string; text: string }[] = [
+    {
+      title: "Course overview: what this course covers",
+      text: [
+        `This course teaches gas metal arc welding (GMAW, also called MIG or MAG welding) and how to practise it on the AT Weldsim augmented reality simulator. It has ${modules.length} modules and ${unitCount} units. Each unit has a lesson, a quiz and a machine exercise.`,
+        "",
+        ...modules.flatMap((m, i) => [`${i + 1}. ${m.title}: ${m.summary}`, `   Units: ${m.units.map((u) => u.title).join("; ")}.`]),
+      ].join("\n"),
+    },
+  ];
+  modules.forEach((m, i) => {
+    parts.push({
+      title: `Module ${i + 1} overview: ${m.title}`,
+      text: [
+        m.summary,
+        "",
+        "After this module you can:",
+        ...m.objectives.map((o) => `- ${o}`),
+        "",
+        "Units in this module:",
+        ...m.units.map((u) => `- ${u.title}: ${u.summary}`),
+      ].join("\n"),
+    });
+  });
+  return parts;
+}
+
 export function courseToChunks(modules: ModuleDef[]): CourseChunk[] {
   const out: CourseChunk[] = [];
-  for (const m of modules) {
-    for (const u of m.units) {
-      for (const part of unitParts(m, u)) {
-        const cleaned = redactCredentials(part.text).text.trim();
-        const pieces =
-          estimateTokens(cleaned) > MAX_TOKENS
-            ? chunkPages([{ page: null, text: cleaned }]).map((c) => c.content)
-            : [cleaned];
-        for (const piece of pieces) {
-          out.push({
-            index: out.length,
-            content: `${part.title}\n${piece}`,
-            sectionTitle: part.title,
-            tokenEstimate: estimateTokens(piece),
-            // The lessons were written to leave out administrator-only steps (tests check this), and the raw-manual
-            // heuristic wrongly hides student steps such as the light calibration, so nothing is flagged here.
-            adminOnly: false,
-          });
-        }
+  const addParts = (parts: { title: string; text: string }[]) => {
+    for (const part of parts) {
+      const cleaned = redactCredentials(part.text).text.trim();
+      const pieces =
+        estimateTokens(cleaned) > MAX_TOKENS ? chunkPages([{ page: null, text: cleaned }]).map((c) => c.content) : [cleaned];
+      for (const piece of pieces) {
+        out.push({
+          index: out.length,
+          content: `${part.title}\n${piece}`,
+          sectionTitle: part.title,
+          tokenEstimate: estimateTokens(piece),
+          adminOnly: false,
+        });
       }
     }
+  };
+  addParts(overviewParts(modules));
+  for (const m of modules) {
+    for (const u of m.units) addParts(unitParts(m, u));
   }
   return out;
 }

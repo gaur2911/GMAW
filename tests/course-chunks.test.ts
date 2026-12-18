@@ -22,6 +22,14 @@ describe("default course chunks", () => {
     }
   });
 
+  it("has a course overview and one overview per module, so broad questions find an answer", () => {
+    expect(chunks[0].sectionTitle).toBe("Course overview: what this course covers");
+    for (const m of DEFAULT_MODULES) {
+      expect(chunks[0].content, m.title).toContain(m.title);
+      expect(chunks.some((c) => c.sectionTitle.startsWith("Module ") && c.sectionTitle.endsWith(`overview: ${m.title}`)), m.title).toBe(true);
+    }
+  });
+
   it("has sensible chunk sizes and sequential indexes", () => {
     chunks.forEach((c, i) => {
       expect(c.index).toBe(i);

@@ -160,8 +160,16 @@ See the README, section 9.
 ## The tutor answers from the hand-written course (`npm run course:index`)
 
 The default course is stored as lessons, not as documents, so the tutor had nothing to search. `scripts/index-default-course.ts`
-turns the lesson text (overview, sections, tables, key ideas, worked example, mistakes, exercise brief) into 87 chunks under one
+turns the lesson text (overview, sections, tables, key ideas, worked example, mistakes, exercise brief) into about 94 chunks (including a course overview and one overview per module, so questions such as "what is in this course?" have an answer) under one
 built-in core document, "GMAW course lessons (built in)". Quiz questions, check-yourself questions, the pre/post bank and the
 four-tier items are NOT indexed, so the tutor cannot read test answers from its own sources (`tests/course-chunks.test.ts` checks this).
 The administrator-only heuristic is not applied to these chunks: the lessons already leave out administrator steps, and the heuristic
 wrongly hides student steps such as the light calibration. Keyword search works without embeddings; vectors are added when an embeddings key is set.
+
+## Tutor search: model-chosen search terms, two searches interleaved
+
+Without embeddings, keyword search ranks by how often a word repeats, so a short question such as "what is welding" returned chunks that only
+repeat "weld". The classify call now also returns `search_terms` (the words a lesson would use, never welding/GMAW/MIG, which every lesson contains).
+`findPassages` in `src/lib/tutor/index.ts` runs the plain question and the question plus terms, then interleaves the best results up to 8.
+Adding fixed words such as "GMAW" to every query was tried and rejected: it made every question return the same lessons.
+Known limit: with keyword-only search some questions (for example "what causes spatter") can still miss the best lesson. An embeddings key fixes most of these.

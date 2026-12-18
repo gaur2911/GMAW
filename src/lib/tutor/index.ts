@@ -38,12 +38,17 @@ const CREDENTIAL_PATTERN =
   /\b(password|passcode|passwd|pin code|login (?:details|credentials)|admin(?:istrator)?\s*(?:password|code|login|credentials|access)|api key|secret key)\b/i;
 const EXPLAIN_PATTERN = /\b(explain|tell me|just tell|give me the answer|show me the answer|i (?:don'?t|do not) know|no idea|i give up)\b/i;
 
-const ClassifySchema = z.object({
+export const CLASSIFY_SYSTEM = `You classify a message a student sent to a welding tutor in a GMAW (MIG/MAG) learning app. Categories: welding_question (about welding, GMAW, the AT Weldsim, safety, or what topics this course covers), quiz_help (asks about a quiz or test question), result_help (asks about their own simulator scores), admin_procedure (administrator-only machine procedures such as calibration, hard reset, configuration), credentials (passwords or logins), off_topic, abuse, greeting. Also give the Bloom level of the question (remember, understand, apply, analyse, evaluate, create). ${DATA_RULE} For search_terms, think about which words the lesson text would use, not the student's wording. Never use welding, weld, GMAW, MIG or MAG as search terms, because every lesson contains them; choose the more specific words. For example, "what is welding" gives: welding, joins, metals, heating, arc, GMAW. For a question about what the course contains, give: course, modules, units, topics, covers.`;
+
+export const ClassifySchema = z.object({
   category: z.enum(["welding_question", "quiz_help", "result_help", "admin_procedure", "credentials", "off_topic", "abuse", "greeting"]),
   bloom: z.enum(BLOOM),
   conceptual: z.boolean().describe("true when the question tests understanding (why, how does it change, compare); false for a plain fact lookup"),
   wants_full_explanation: z.boolean().describe("true when the student asks to be told the answer or explanation, or says they give up or do not know"),
   standalone_query: z.string().describe("the question rewritten so it makes sense without the conversation"),
+  search_terms: z
+    .array(z.string())
+    .describe("4 to 8 single technical words that a lesson answering this question would contain, for the search engine"),
 });
 
 const AnswerSchema = z.object({
@@ -96,6 +101,30 @@ export interface TutorOutput {
 }
 
 export class TutorUnavailable extends Error {}
+
+/**
+ * Finds the best 8 passages. Two searches are run and their best results are interleaved:
+ *   - the student's question as it is, and
+ *   - the question plus search terms, the words a lesson would use (for example "joins, metals, arc" for "what is
+ *     welding"), so a short question is not outranked by chunks that merely repeat one word of it.
+ * Using both keeps what either one finds on its own.
+ */
+export async function findPassages(standalone: string, searchTerms: string[], unitTitle: string | null): Promise<Passage[]> {
+  const expanded = `${standalone} ${searchTerms.join(" ")}`.trim();
+  const plain = await retrieveMany(unitTitle ? [standalone, `${unitTitle}: ${standalone}`] : [standalone], 8, 8);
+  const steered = await retrieveMany(unitTitle ? [expanded, `${unitTitle}: ${expanded}`] : [expanded], 8, 8);
+  const out: Passage[] = [];
+  const seen = new Set<string>();
+  for (let i = 0; out.length < 8 && (i < plain.length || i < steered.length); i++) {
+    for (const p of [steered[i], plain[i]]) {
+      if (p && !seen.has(p.chunk_id) && out.length < 8) {
+        seen.add(p.chunk_id);
+        out.push(p);
+      }
+    }
+  }
+  return out;
+}
 
 async function latestResultSummary(studentId: string): Promise<string | null> {
   const { data } = await admin()
@@ -247,7 +276,7 @@ export async function handleTutorMessage(input: TutorInput): Promise<TutorOutput
         model: env.fastModel,
         effort: "low",
         maxTokens: 1500,
-        system: `You classify a message a student sent to a welding tutor in a GMAW (MIG/MAG) learning app. Categories: welding_question (about welding, GMAW, the AT Weldsim or safety), quiz_help (asks about a quiz or test question), result_help (asks about their own simulator scores), admin_procedure (administrator-only machine procedures such as calibration, hard reset, configuration), credentials (passwords or logins), off_topic, abuse, greeting. Also give the Bloom level of the question (remember, understand, apply, analyse, evaluate, create). ${DATA_RULE}`,
+        system: CLASSIFY_SYSTEM,
         user: `${convoText ? asData("recent conversation", convoText) + "\n\n" : ""}${asData("new student message", text)}`,
       },
       ClassifySchema,
@@ -262,9 +291,7 @@ export async function handleTutorMessage(input: TutorInput): Promise<TutorOutput
 
     // 3. Retrieve with the question, the conversation (through the rewrite) and the unit as context.
     const standalone = cls.standalone_query || text;
-    const queries = [standalone];
-    if (unit) queries.push(`${unit.title}: ${standalone}`);
-    const passages = await retrieveMany(queries, 8, 8);
+    const passages = await findPassages(standalone, cls.search_terms ?? [], unit?.title ?? null);
     const chunkIds = passages.map((p) => p.chunk_id);
     if (passages.length === 0) {
       return reply(NOT_IN_MATERIAL, { ...base, category: cls.category, mode: "refusal", grounded: null, chunkIds, unanswered: true, unansweredReason: "no matching passages" });
