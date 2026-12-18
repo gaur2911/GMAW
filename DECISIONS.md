@@ -156,3 +156,12 @@ See the README, section 9.
 * The PDF summary is plain text, not a designed report.
 * Vision extraction accuracy on real photos has not been measured; the raw/confirmed split is there so you can measure it in the pilot.
 * The live-service flows were not run in the build environment (see TESTING.md, section C).
+
+## The tutor answers from the hand-written course (`npm run course:index`)
+
+The default course is stored as lessons, not as documents, so the tutor had nothing to search. `scripts/index-default-course.ts`
+turns the lesson text (overview, sections, tables, key ideas, worked example, mistakes, exercise brief) into 87 chunks under one
+built-in core document, "GMAW course lessons (built in)". Quiz questions, check-yourself questions, the pre/post bank and the
+four-tier items are NOT indexed, so the tutor cannot read test answers from its own sources (`tests/course-chunks.test.ts` checks this).
+The administrator-only heuristic is not applied to these chunks: the lessons already leave out administrator steps, and the heuristic
+wrongly hides student steps such as the light calibration. Keyword search works without embeddings; vectors are added when an embeddings key is set.

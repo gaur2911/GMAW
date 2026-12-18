@@ -21,7 +21,8 @@
     "check:setup": "tsx scripts/check-setup.ts",
     "course:default": "tsx scripts/ingest-reference-kb.ts",
     "course:load": "tsx scripts/load-default-course.ts",
-    "course:checklist": "tsx scripts/build-review-checklist.ts"
+    "course:checklist": "tsx scripts/build-review-checklist.ts",
+    "course:index": "tsx scripts/index-default-course.ts"
   },
   "engines": {
     "node": ">=20"

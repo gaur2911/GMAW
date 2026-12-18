@@ -85,6 +85,16 @@ back to Claude, delete the `LLM_PROVIDER` line. The Groq code is in `src/lib/llm
 `TEMPORARY: GROQ`; remove them when testing is done (the full list is at the top of that file).
 
 
+**The tutor and the default course.** After `npm run course:load`, run this once so the tutor can answer from the
+hand-written lessons (it needs no AI key; quizzes and tests are left out on purpose):
+
+```powershell
+npm run course:index
+```
+
+It is safe to run again whenever the course text changes. Uploading the four reference PDFs as well is optional.
+
+
 Create the first teacher and start the app:
 
 ```powershell
